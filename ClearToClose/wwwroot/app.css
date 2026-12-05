@@ -134,3 +134,20 @@ body:has(.auth-card) main {
 .income-table {
     max-width: 40rem;
 }
+
+.debt-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.debt-form {
+    max-width: 32rem;
+    margin-bottom: 1.5rem;
+}
+
+.debt-table {
+    max-width: 46rem;
+}
