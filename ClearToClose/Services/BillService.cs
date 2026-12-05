@@ -79,7 +79,18 @@ public class BillService(IDbContextFactory<ApplicationDbContext> dbFactory)
     // Total of all bills for one month.
     public static decimal MonthlyTotal(IEnumerable<Bill> bills) => bills.Sum(b => b.Amount);
 
+    // Monthly bill total for each category, biggest first. Used by the Spending chart.
+    public static List<CategoryTotal> TotalsByCategory(IEnumerable<Bill> bills) =>
+        bills.GroupBy(b => b.Category)
+            .Select(g => new CategoryTotal(g.Key, g.Sum(b => b.Amount)))
+            .OrderByDescending(c => c.Total)
+            .ThenBy(c => c.Category)
+            .ToList();
+
     // Total of the bills not paid yet this month.
     public static decimal StillDue(IEnumerable<Bill> bills) =>
         bills.Where(b => !IsPaidThisMonth(b)).Sum(b => b.Amount);
 }
+
+// One bar on the Spending chart.
+public record CategoryTotal(string Category, decimal Total);
