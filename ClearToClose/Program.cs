@@ -31,6 +31,7 @@ builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddScoped<BillService>();
 builder.Services.AddScoped<IncomeService>();
+builder.Services.AddScoped<DebtService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 

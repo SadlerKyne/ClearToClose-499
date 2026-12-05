@@ -114,6 +114,32 @@ namespace ClearToClose.Migrations
                     b.ToTable("Bills");
                 });
 
+            modelBuilder.Entity("ClearToClose.Data.Debt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MonthlyPayment")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Debts");
+                });
+
             modelBuilder.Entity("ClearToClose.Data.Income", b =>
                 {
                     b.Property<int>("Id")

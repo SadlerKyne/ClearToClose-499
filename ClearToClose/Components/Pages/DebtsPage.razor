@@ -1,0 +1,132 @@
+@page "/debts"
+@rendermode InteractiveServer
+@using System.Security.Claims
+@using ClearToClose.Data
+@using ClearToClose.Services
+@inject DebtService DebtService
+
+<PageTitle>Debts - ClearToClose</PageTitle>
+
+<h1>Debts</h1>
+<p>Add each debt with what you still owe and the minimum monthly payment. The monthly payments are what count toward your DTI.</p>
+
+<div class="debt-totals">
+    <div>Monthly debt payments: <strong>@DebtService.MonthlyPaymentTotal(debts).ToString("C")</strong></div>
+    <div>Total owed: <strong>@DebtService.BalanceTotal(debts).ToString("C")</strong></div>
+</div>
+
+<div class="card debt-form">
+    <div class="card-body">
+        <h2 class="h5">@(editingId is null ? "Add debt" : "Edit debt")</h2>
+
+        <EditForm Model="form" OnValidSubmit="SaveAsync" FormName="debt-form">
+            <DataAnnotationsValidator />
+
+            <div class="mb-3">
+                <label for="debt-name" class="form-label">Name</label>
+                <InputText id="debt-name" class="form-control" @bind-Value="form.Name" placeholder="Car loan" />
+                <ValidationMessage For="() => form.Name" />
+            </div>
+
+            <div class="row">
+                <div class="col mb-3">
+                    <label for="debt-balance" class="form-label">Balance owed</label>
+                    <InputNumber id="debt-balance" class="form-control" @bind-Value="form.Balance" step="0.01" />
+                    <ValidationMessage For="() => form.Balance" />
+                </div>
+                <div class="col mb-3">
+                    <label for="debt-payment" class="form-label">Monthly payment</label>
+                    <InputNumber id="debt-payment" class="form-control" @bind-Value="form.MonthlyPayment" step="0.01" />
+                    <ValidationMessage For="() => form.MonthlyPayment" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">@(editingId is null ? "Add" : "Save")</button>
+            @if (editingId is not null)
+            {
+                <button type="button" class="btn btn-outline-secondary ms-2" @onclick="CancelEdit">Cancel</button>
+            }
+        </EditForm>
+    </div>
+</div>
+
+@if (debts.Count == 0)
+{
+    <p class="text-muted">No debts added yet.</p>
+}
+else
+{
+    <table class="table debt-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th class="text-end">Balance owed</th>
+                <th class="text-end">Monthly payment</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var debt in debts)
+            {
+                <tr>
+                    <td>@debt.Name</td>
+                    <td class="text-end">@debt.Balance.ToString("C")</td>
+                    <td class="text-end">@debt.MonthlyPayment.ToString("C")</td>
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-outline-primary" @onclick="() => StartEdit(debt)">Edit</button>
+                        <button class="btn btn-sm btn-outline-danger ms-1" @onclick="() => DeleteAsync(debt.Id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+    private string userId = "";
+    private List<Debt> debts = [];
+    private Debt form = new();
+    private int? editingId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await AuthState).User;
+        userId = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync() => debts = await DebtService.GetAllAsync(userId);
+
+    private async Task SaveAsync()
+    {
+        if (editingId is null)
+            await DebtService.AddAsync(userId, form);
+        else
+            await DebtService.UpdateAsync(userId, editingId.Value, form);
+
+        CancelEdit();
+        await LoadAsync();
+    }
+
+    private void StartEdit(Debt debt)
+    {
+        editingId = debt.Id;
+        form = new Debt { Name = debt.Name, Balance = debt.Balance, MonthlyPayment = debt.MonthlyPayment };
+    }
+
+    private void CancelEdit()
+    {
+        editingId = null;
+        form = new Debt();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        await DebtService.DeleteAsync(userId, id);
+        if (editingId == id) CancelEdit();
+        await LoadAsync();
+    }
+}
