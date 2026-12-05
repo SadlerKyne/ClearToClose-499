@@ -1,0 +1,44 @@
+@page "/what-if"
+@rendermode InteractiveServer
+@using System.Security.Claims
+@using ClearToClose.Data
+@using ClearToClose.Services
+@inject DashboardService DashboardService
+@inject DebtService DebtService
+
+<PageTitle>What-If - ClearToClose</PageTitle>
+
+<h1>What-If Calculator</h1>
+<p>See how paying off a debt or taking on a new payment would change your DTI. Nothing here is saved.</p>
+
+@if (summary is not null)
+{
+    <div class="whatif-results">
+        <div class="card whatif-card">
+            <div class="card-body">
+                <div class="whatif-label">Your DTI now</div>
+                <div class="whatif-value">@FormatPercent(summary.DtiPercent)</div>
+                <span class="dti-badge @DtiCalculator.StatusClass(summary.DtiPercent)">@DtiCalculator.Status(summary.DtiPercent)</span>
+                <div class="whatif-detail">@summary.DebtPayments.ToString("C") of @summary.Income.ToString("C") a month</div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+    private DashboardSummary? summary;
+    private List<Debt> debts = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await AuthState).User;
+        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+        summary = await DashboardService.GetSummaryAsync(userId);
+        debts = await DebtService.GetAllAsync(userId);
+    }
+
+    private static string FormatPercent(decimal? percent) => percent is null ? "--" : $"{percent}%";
+}
