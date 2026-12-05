@@ -36,6 +36,15 @@
         </div>
     </div>
 
+    <div class="card whatif-form">
+        <div class="card-body">
+            <h2 class="h5">Add a new monthly payment</h2>
+            <label for="new-payment" class="form-label">New payment, like a car loan</label>
+            <input id="new-payment" type="number" class="form-control" min="0" step="0.01" placeholder="0.00"
+                   @oninput="SetNewPayment" />
+        </div>
+    </div>
+
     <div class="whatif-results">
         <div class="card whatif-card">
             <div class="card-body">
@@ -63,6 +72,7 @@
     private DashboardSummary? summary;
     private List<Debt> debts = [];
     private readonly HashSet<int> paidOff = [];
+    private decimal newPayment;
 
     protected override async Task OnInitializedAsync()
     {
@@ -76,16 +86,20 @@
         debts.Where(d => paidOff.Contains(d.Id)).Select(d => d.MonthlyPayment);
 
     private decimal WhatIfPayments =>
-        WhatIfCalculator.DebtPayments(summary!.DebtPayments, PaidOffPayments, 0m);
+        WhatIfCalculator.DebtPayments(summary!.DebtPayments, PaidOffPayments, newPayment);
 
     private decimal? WhatIfPercent =>
-        WhatIfCalculator.Percent(summary!.Income, summary.DebtPayments, PaidOffPayments, 0m);
+        WhatIfCalculator.Percent(summary!.Income, summary.DebtPayments, PaidOffPayments, newPayment);
 
     private void TogglePaidOff(int debtId, bool isPaidOff)
     {
         if (isPaidOff) paidOff.Add(debtId);
         else paidOff.Remove(debtId);
     }
+
+    // Blank or bad input counts as no new payment.
+    private void SetNewPayment(ChangeEventArgs e) =>
+        newPayment = decimal.TryParse(e.Value?.ToString(), out var amount) && amount > 0 ? amount : 0m;
 
     private static string FormatPercent(decimal? percent) => percent is null ? "--" : $"{percent}%";
 }
