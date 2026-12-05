@@ -1,0 +1,60 @@
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+    max-width: 60rem;
+    margin: 1.5rem 0 1rem;
+}
+
+.dashboard-label {
+    color: #6c757d;
+    font-size: 0.95rem;
+}
+
+.dashboard-value {
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.dashboard-negative {
+    color: #dc3545;
+}
+
+.dashboard-note {
+    color: #6c757d;
+    max-width: 60rem;
+}
+
+.dashboard-empty {
+    max-width: 32rem;
+    margin-top: 1.5rem;
+}
+
+.dti-badge {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.dti-ready {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.dti-close {
+    background: #fff3cd;
+    color: #664d03;
+}
+
+.dti-not-yet {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.dti-none {
+    background: #e9ecef;
+    color: #495057;
+}
