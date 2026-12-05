@@ -151,3 +151,61 @@ body:has(.auth-card) main {
 .debt-table {
     max-width: 46rem;
 }
+
+/* DTI status badge, used on the dashboard and the What-If page */
+.dti-badge {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.dti-ready {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.dti-close {
+    background: #fff3cd;
+    color: #664d03;
+}
+
+.dti-not-yet {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.dti-none {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.whatif-form {
+    max-width: 32rem;
+    margin-bottom: 1rem;
+}
+
+.whatif-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+    max-width: 32rem;
+}
+
+.whatif-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.whatif-value {
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.whatif-detail {
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
