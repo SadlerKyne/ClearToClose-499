@@ -14,9 +14,10 @@
     <div class="card dashboard-empty">
         <div class="card-body">
             <h2 class="h5">Get started</h2>
-            <p>Add your income and bills to see your monthly totals and DTI.</p>
+            <p>Add your income, bills and debts to see your monthly totals and DTI.</p>
             <a href="income" class="btn btn-primary">Add income</a>
             <a href="bills" class="btn btn-outline-primary ms-2">Add bills</a>
+            <a href="debts" class="btn btn-outline-primary ms-2">Add debts</a>
         </div>
     </div>
 }
@@ -37,7 +38,13 @@ else if (summary is not null)
         </div>
         <div class="card dashboard-card">
             <div class="card-body">
-                <div class="dashboard-label">Money left after bills</div>
+                <div class="dashboard-label">Monthly debt payments</div>
+                <div class="dashboard-value">@summary.DebtPayments.ToString("C")</div>
+            </div>
+        </div>
+        <div class="card dashboard-card">
+            <div class="card-body">
+                <div class="dashboard-label">Money left after bills and debts</div>
                 <div class="dashboard-value @(summary.MoneyLeft < 0 ? "dashboard-negative" : "")">@summary.MoneyLeft.ToString("C")</div>
             </div>
         </div>
