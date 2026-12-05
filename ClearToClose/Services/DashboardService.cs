@@ -19,7 +19,8 @@ public class DashboardService(IDbContextFactory<ApplicationDbContext> dbFactory)
             Bills = BillService.MonthlyTotal(bills),
             DebtPayments = DebtService.MonthlyPaymentTotal(debts),
             IncomeCount = incomes.Count,
-            BillCount = bills.Count
+            BillCount = bills.Count,
+            DebtCount = debts.Count
         };
     }
 }

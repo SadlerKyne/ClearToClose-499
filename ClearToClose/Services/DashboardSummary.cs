@@ -8,9 +8,10 @@ public class DashboardSummary
     public decimal DebtPayments { get; init; }
     public int IncomeCount { get; init; }
     public int BillCount { get; init; }
+    public int DebtCount { get; init; }
 
-    // True for a new user who hasn't added any income or bills yet.
-    public bool IsEmpty => IncomeCount == 0 && BillCount == 0;
+    // True for a new user who hasn't added any income, bills or debts yet.
+    public bool IsEmpty => IncomeCount == 0 && BillCount == 0 && DebtCount == 0;
 
     // What is left each month after bills and debt payments.
     public decimal MoneyLeft => Income - Bills - DebtPayments;
