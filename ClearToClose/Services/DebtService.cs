@@ -28,4 +28,35 @@ public class DebtService(IDbContextFactory<ApplicationDbContext> dbFactory)
         });
         await db.SaveChangesAsync();
     }
+
+    // Returns false if the debt doesn't exist or belongs to another user.
+    public async Task<bool> UpdateAsync(string userId, int id, Debt changes)
+    {
+        using var db = await dbFactory.CreateDbContextAsync();
+        var debt = await db.Debts.FirstOrDefaultAsync(d => d.Id == id && d.UserId == userId);
+        if (debt is null) return false;
+
+        debt.Name = changes.Name.Trim();
+        debt.Balance = changes.Balance;
+        debt.MonthlyPayment = changes.MonthlyPayment;
+        await db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> DeleteAsync(string userId, int id)
+    {
+        using var db = await dbFactory.CreateDbContextAsync();
+        var debt = await db.Debts.FirstOrDefaultAsync(d => d.Id == id && d.UserId == userId);
+        if (debt is null) return false;
+
+        db.Debts.Remove(debt);
+        await db.SaveChangesAsync();
+        return true;
+    }
+
+    // Total of the minimum monthly payments. This is the debt side of DTI.
+    public static decimal MonthlyPaymentTotal(IEnumerable<Debt> debts) => debts.Sum(d => d.MonthlyPayment);
+
+    // Total still owed across all debts.
+    public static decimal BalanceTotal(IEnumerable<Debt> debts) => debts.Sum(d => d.Balance);
 }
