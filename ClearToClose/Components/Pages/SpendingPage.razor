@@ -1,0 +1,54 @@
+@page "/spending"
+@using System.Security.Claims
+@using ClearToClose.Services
+@inject BillService BillService
+
+<PageTitle>Spending - ClearToClose</PageTitle>
+
+<h1>Spending by Category</h1>
+<p>Your monthly bills grouped by category, so you can see where most of your money goes.</p>
+
+@if (totals.Count == 0)
+{
+    <p class="text-muted">No bills added yet. <a href="bills">Add your bills</a> to see the chart.</p>
+}
+else
+{
+    <div class="spending-chart" role="list" aria-label="Monthly bills by category">
+        @foreach (var item in totals)
+        {
+            <div class="spending-row" role="listitem">
+                <div class="spending-category">@item.Category</div>
+                <div class="spending-bar-track">
+                    <div class="spending-bar" style="width: @BarWidth(item.Total)%"></div>
+                </div>
+                <div class="spending-amount">@item.Total.ToString("C") <span class="text-muted">(@Share(item.Total)%)</span></div>
+            </div>
+        }
+    </div>
+
+    <p class="spending-total">Total monthly bills: <strong>@grandTotal.ToString("C")</strong></p>
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+    private List<CategoryTotal> totals = [];
+    private decimal grandTotal;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await AuthState).User;
+        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+        var bills = await BillService.GetAllAsync(userId);
+        totals = BillService.TotalsByCategory(bills);
+        grandTotal = BillService.MonthlyTotal(bills);
+    }
+
+    // The biggest category fills the bar; the rest are sized against it.
+    private string BarWidth(decimal total) =>
+        (total / totals[0].Total * 100m).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+    private decimal Share(decimal total) => Math.Round(total / grandTotal * 100m);
+}
