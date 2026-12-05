@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ClearToClose.Components;
@@ -74,5 +75,14 @@ app.MapRazorComponents<App>()
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
+
+// CSV download of the logged-in user's bills and debts.
+app.MapGet("/export/csv", async (ClaimsPrincipal user, BillService bills, DebtService debts) =>
+{
+    var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
+    var csv = CsvExporter.Build(await bills.GetAllAsync(userId), await debts.GetAllAsync(userId));
+    var fileName = $"cleartoclose-{DateTime.Today:yyyy-MM-dd}.csv";
+    return Results.File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", fileName);
+}).RequireAuthorization();
 
 app.Run();
