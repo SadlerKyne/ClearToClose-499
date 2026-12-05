@@ -79,4 +79,28 @@ public class TotalTests
         Assert.True(new DashboardSummary().IsEmpty);
         Assert.False(new DashboardSummary { DebtCount = 1 }.IsEmpty);
     }
+
+    [Fact]
+    public void TotalsByCategory_GroupsAndSortsBiggestFirst()
+    {
+        var bills = new[]
+        {
+            new Bill { Name = "Phone", Amount = 80m, Category = "Phone and Internet" },
+            new Bill { Name = "Rent", Amount = 1500m, Category = "Housing" },
+            new Bill { Name = "Internet", Amount = 70m, Category = "Phone and Internet" },
+            new Bill { Name = "Power", Amount = 120m, Category = "Utilities" }
+        };
+
+        var totals = BillService.TotalsByCategory(bills);
+
+        Assert.Equal(
+            [new CategoryTotal("Housing", 1500m), new CategoryTotal("Phone and Internet", 150m), new CategoryTotal("Utilities", 120m)],
+            totals);
+    }
+
+    [Fact]
+    public void TotalsByCategory_IsEmptyWithNoBills()
+    {
+        Assert.Empty(BillService.TotalsByCategory([]));
+    }
 }
