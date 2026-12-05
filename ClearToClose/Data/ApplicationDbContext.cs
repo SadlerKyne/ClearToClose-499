@@ -7,4 +7,5 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 {
     public DbSet<Income> Incomes => Set<Income>();
     public DbSet<Bill> Bills => Set<Bill>();
+    public DbSet<Debt> Debts => Set<Debt>();
 }
