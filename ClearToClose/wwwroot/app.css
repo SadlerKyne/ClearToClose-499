@@ -181,3 +181,31 @@ body:has(.auth-card) main {
     background: #e9ecef;
     color: #495057;
 }
+
+.whatif-form {
+    max-width: 32rem;
+    margin-bottom: 1rem;
+}
+
+.whatif-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+    max-width: 32rem;
+}
+
+.whatif-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.whatif-value {
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.whatif-detail {
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
