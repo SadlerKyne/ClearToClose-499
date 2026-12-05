@@ -37,7 +37,13 @@ else if (summary is not null)
         </div>
         <div class="card dashboard-card">
             <div class="card-body">
-                <div class="dashboard-label">Money left after bills</div>
+                <div class="dashboard-label">Monthly debt payments</div>
+                <div class="dashboard-value">@summary.DebtPayments.ToString("C")</div>
+            </div>
+        </div>
+        <div class="card dashboard-card">
+            <div class="card-body">
+                <div class="dashboard-label">Money left after bills and debts</div>
                 <div class="dashboard-value @(summary.MoneyLeft < 0 ? "dashboard-negative" : "")">@summary.MoneyLeft.ToString("C")</div>
             </div>
         </div>
